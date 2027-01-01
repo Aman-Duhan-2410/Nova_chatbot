@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOVA — 3D AI &amp; PDF Workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <canvas id="nova-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- 3D Starting Page -->
+  <main id="landing-view" class="view">
+    <nav class="top-nav">
+      <div class="brand">
+        <span class="orb-dot"></span>
+        <span>NOVA</span>
+        <span class="pill-tag">3D CORE</span>
+      </div>
+      <div class="nav-actions">
+        <span id="landing-pdf-count" class="pill-tag">No PDFs yet</span>
+        <button id="landing-voice-toggle" type="button" class="btn btn-ghost btn-voice-toggle" title="Toggle spoken replies">🔊 Voice: Off</button>
+        <button id="landing-delete-chat-btn" type="button" class="btn btn-ghost btn-danger hidden" title="Delete previous chat history">Delete Chat</button>
+        <button id="resume-btn" type="button" class="btn btn-ghost">Open Chat</button>
+      </div>
+    </nav>
+
+    <section class="hero-shell">
+      <div class="hero-badge">
+        <span class="pulse"></span>
+        <span>Gemini Multimodal Core • PDF Q&amp;A &amp; Voice Ready</span>
+      </div>
+
+      <h1 class="hero-title">Meet NOVA</h1>
+      <p class="hero-subtitle">
+        Upload PDFs, manage selected documents, speak with voice input &amp; replies, and explore inside NOVA's interactive 3D workspace.
+      </p>
+
+      <div class="deck-grid">
+        <!-- Card 1: PDF Upload & Selection -->
+        <article class="tilt-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Upload PDF &amp; Ask</h2>
+              <p class="card-desc">Select or unselect uploaded PDFs anytime.</p>
+            </div>
+            <div class="card-icon" aria-hidden="true">📄</div>
+          </div>
+
+          <div id="landing-dropzone" class="dropzone" role="button" tabindex="0">
+            <div class="dropzone-main">Drag &amp; Drop PDF Here</div>
+            <div id="dropzone-status" class="dropzone-sub">Drop any PDF here or click to browse (max 14 MB)</div>
+          </div>
+
+          <div id="landing-doc-list" class="landing-doc-list"></div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:auto;">
+            <button id="landing-upload-btn" type="button" class="btn btn-primary" style="flex:1;">Choose PDF File</button>
+            <button id="landing-unselect-btn" type="button" class="btn btn-ghost hidden">Unselect All</button>
+          </div>
+        </article>
+
+        <!-- Card 2: Instant Chat & Voice -->
+        <article class="tilt-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Ask or Speak to NOVA</h2>
+              <p class="card-desc">Type, tap the microphone to speak, or enter full chat.</p>
+            </div>
+            <div class="card-icon" aria-hidden="true">🎙</div>
+          </div>
+
+          <form id="landing-quick-form" class="landing-quick-form">
+            <input id="landing-prompt-input" type="text" placeholder="Ask a question or click mic to speak..." aria-label="Quick prompt">
+            <button id="landing-mic-btn" type="button" class="btn btn-ghost btn-voice" title="Speak your question">🎙</button>
+            <button type="submit" class="btn btn-primary">Ask</button>
+          </form>
+
+          <div class="chip-row">
+            <button type="button" class="chip-btn" data-starter="Summarize my uploaded PDF clearly with key bullet points.">Summarize PDF</button>
+            <button type="button" class="chip-btn" data-starter="Explain a complex topic in simple terms.">Explain simply</button>
+            <button type="button" class="chip-btn" data-starter="Help me brainstorm 5 creative project ideas.">Brainstorm ideas</button>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:auto;">
+            <button id="enter-chat-btn" type="button" class="btn btn-ghost" style="width:100%;">Enter Chat Workspace →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer-hint">
+      Move your cursor to interact with the 3D core • Drag &amp; drop a PDF anywhere • Use 🎙 for Voice
+    </footer>
+  </main>
+
+  <!-- Chat Workspace -->
+  <section id="chat-view" class="view view-hidden">
+    <div class="chat-frame">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button id="home-btn" type="button" class="btn btn-ghost">← 3D Home</button>
+          <span class="orb-dot"></span>
+          <div>
+            <h1 class="chat-title">NOVA</h1>
+            <div id="chat-status" class="status-text">Online</div>
+          </div>
+        </div>
+        <div class="chat-header-right">
+          <button id="stop-speech-btn" type="button" class="btn btn-ghost hidden" title="Stop speaking">⏹ Stop Voice</button>
+          <button id="voice-toggle-btn" type="button" class="btn btn-ghost btn-voice-toggle" title="Auto-read replies aloud">🔊 Voice: Off</button>
+          <button id="clear" type="button" class="btn btn-ghost btn-danger" title="Delete all previous messages">Delete Chat</button>
+        </div>
+      </header>
+
+      <div id="doc-tray" class="doc-tray"></div>
+
+      <div id="pdf-quickbar" class="pdf-quickbar hidden">
+        <span class="doc-tray-label">Ask about selected PDF:</span>
+        <button type="button" class="chip-btn" data-pdf-prompt="Summarize this PDF and list its main sections.">Summarize PDF</button>
+        <button type="button" class="chip-btn" data-pdf-prompt="What are the key takeaways and important facts in this PDF?">Key Takeaways</button>
+        <button type="button" class="chip-btn" data-pdf-prompt="Create 5 review questions and answers from this PDF.">Quiz Me</button>
+      </div>
+
+      <div id="log" aria-live="polite"></div>
+
+      <form id="form" class="composer">
+        <button id="attach-btn" type="button" class="btn btn-ghost" title="Upload PDF">+ PDF</button>
+        <button id="mic-btn" type="button" class="btn btn-ghost btn-voice" title="Voice input (speak)">🎙</button>
+        <textarea id="input" rows="1" placeholder="Ask about your PDF or anything else... (Shift+Enter for new line)" aria-label="Message"></textarea>
+        <button id="send" type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <input id="pdf-input" type="file" accept="application/pdf,.pdf" multiple hidden>
+
+  <div id="drag-overlay" class="drag-overlay hidden">
+    <div class="drag-overlay-box">
+      <h2>Drop PDF to Upload to NOVA</h2>
+      <p>Your PDF will be attached so you can ask questions about it right away.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
